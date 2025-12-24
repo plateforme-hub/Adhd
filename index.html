@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>FocusMate – AI Prototype</title>
+<style>
+body{font-family:Arial;background:#F4F9FF;margin:0;padding:0;text-align:center}
+h1{color:#2E86C1}
+.container{max-width:520px;margin:auto;padding:20px}
+button{padding:12px 20px;margin:5px;border:none;border-radius:8px;font-size:1rem;cursor:pointer}
+.student{background:#5DADE2;color:white}
+.parent{background:#58D68D;color:white}
+.card{background:white;padding:15px;margin:10px 0;border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,.1)}
+.completed{background:#D5F5E3;text-decoration:line-through}
+.hidden{display:none}
+.ai-box{background:#EBF5FB;border-left:5px solid #3498DB;padding:10px;margin-top:10px;text-align:left}
+.progress{height:18px;background:#EAF2F8;border-radius:10px}
+.progress-inner{height:100%;background:#58D68D;border-radius:10px;width:0%}
+</style>
+</head>
+
+<body>
+
+<h1>FocusMate</h1>
+<p><b>Turn chaos into clarity</b></p>
+
+<div id="home" class="container">
+  <button class="student" onclick="showStudent()">Student</button>
+  <button class="parent" onclick="showParent()">Parent</button>
+</div>
+
+<!-- STUDENT -->
+<div id="student" class="container hidden">
+  <h2>Student Dashboard</h2>
+  <div id="timer" style="font-size:2rem;margin:10px"></div>
+  <div id="tasks"></div>
+  <div id="aiStudent" class="ai-box"></div>
+  <button onclick="back()">Back</button>
+</div>
+
+<!-- PARENT -->
+<div id="parent" class="container hidden">
+  <h2>Parent Dashboard</h2>
+  <div id="parentTasks"></div>
+  <div class="progress"><div id="progressInner" class="progress-inner"></div></div>
+  <div id="aiParent" class="ai-box"></div>
+  <button onclick="back()">Back</button>
+</div>
+
+<script>
+// ---- DATA ----
+let tasks=[
+ {name:"Math – short exercises",completed:false,level:"hard"},
+ {name:"Reading – 10 min",completed:false,level:"medium"},
+ {name:"Science – visual video",completed:false,level:"easy"}
+];
+
+let timer=0,interval=null;
+
+// ---- NAV ----
+function showStudent(){toggle("student")}
+function showParent(){toggle("parent")}
+function back(){clearInterval(interval);toggle("home")}
+
+function toggle(id){
+["home","student","parent"].forEach(x=>document.getElementById(x).classList.add("hidden"))
+document.getElementById(id).classList.remove("hidden")
+if(id==="student")renderStudent()
+if(id==="parent")renderParent()
+}
+
+// ---- STUDENT ----
+function renderStudent(){
+let t=document.getElementById("tasks");t.innerHTML=""
+tasks.forEach((task,i)=>{
+let div=document.createElement("div")
+div.className="card"+(task.completed?" completed":"")
+div.innerHTML=`${task.name}
+<button onclick="start(${i})">Start</button>
+<button onclick="done(${i})">Done</button>`
+t.appendChild(div)
+})
+studentAI()
+}
+
+function start(i){
+clearInterval(interval)
+timer=900
+interval=setInterval(()=>{
+timer--;document.getElementById("timer").innerText=`Focus: ${Math.floor(timer/60)}:${timer%60}`
+if(timer<=0){clearInterval(interval);alert("Session finished")}
+},1000)
+}
+
+function done(i){
+tasks[i].completed=true
+renderStudent()
+renderParent()
+}
+
+// ---- AI STUDENT ----
+function studentAI(){
+let box=document.getElementById("aiStudent")
+let incomplete=tasks.filter(t=>!t.completed)
+
+if(incomplete.length===0){
+box.innerHTML="<b>AI Coach:</b> Great job! Take a break 🎉"
+return
+}
+
+let next=incomplete.find(t=>t.level==="easy")||incomplete[0]
+
+box.innerHTML=`<b>AI Coach suggests:</b><br>
+👉 Next task: <b>${next.name}</b><br>
+📌 Tip: short sessions + visual support improve focus for ADHD students.<br>
+🎥 Suggested resource: 5-min explainer video`
+}
+
+// ---- PARENT ----
+function renderParent(){
+let p=document.getElementById("parentTasks");p.innerHTML=""
+tasks.forEach(t=>{
+let d=document.createElement("div")
+d.className="card"+(t.completed?" completed":"")
+d.innerText=t.name+" – "+(t.completed?"Done":"Pending")
+p.appendChild(d)
+})
+let percent=Math.round(tasks.filter(t=>t.completed).length/tasks.length*100)
+document.getElementById("progressInner").style.width=percent+"%"
+parentAI(percent)
+}
+
+// ---- AI PARENT ----
+function parentAI(progress){
+let box=document.getElementById("aiParent")
+
+if(progress<40){
+box.innerHTML=`<b>AI Recommendation:</b><br>
+🔹 Reduce workload<br>
+🔹 Encourage short breaks<br>
+🔹 Avoid punishment, reinforce effort`
+}
+else if(progress<80){
+box.innerHTML=`<b>AI Recommendation:</b><br>
+✅ Maintain routine<br>
+✅ Positive feedback<br>
+✅ Visual planning works well`
+}
+else{
+box.innerHTML=`<b>AI Recommendation:</b><br>
+🌟 Excellent progress<br>
+🌟 Reward consistency<br>
+🌟 Gradually increase autonomy`
+}
+}
+</script>
+
+</body>
+</html>
